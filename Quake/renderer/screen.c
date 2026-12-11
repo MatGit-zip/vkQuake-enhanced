@@ -102,6 +102,7 @@ cvar_t scr_viewsize = {"viewsize", "100", CVAR_ARCHIVE_GAME};
 cvar_t scr_viewsize_allow_shrinking = {"viewsize_allow_shrinking", "0", CVAR_ARCHIVE_GAME};
 cvar_t scr_fov = {"fov", "90", CVAR_ARCHIVE_GAME}; // 10 - 170
 cvar_t scr_fov_adapt = {"fov_adapt", "1", CVAR_ARCHIVE_GAME};
+cvar_t scr_stretch43 = {"r_stretch43", "0", CVAR_ARCHIVE}; // stretch the classic 4:3 view to fill widescreen
 cvar_t scr_zoomfov = {"zoom_fov", "30", CVAR_ARCHIVE_GAME}; // 10 - 170
 cvar_t scr_zoomspeed = {"zoom_speed", "8", CVAR_ARCHIVE_GAME};
 cvar_t scr_conspeed = {"scr_conspeed", "500", CVAR_ARCHIVE};
@@ -499,8 +500,17 @@ static void SCR_CalcRefdef (void)
 	zoom = cl.zoom;
 	zoom *= zoom * (3.f - 2.f * zoom); // smoothstep
 	r_refdef.basefov = scr_fov.value + (scr_zoomfov.value - scr_fov.value) * zoom;
-	r_refdef.fov_x = AdaptFovx (r_refdef.basefov, vid.width, vid.height);
-	r_refdef.fov_y = CalcFovy (r_refdef.fov_x, r_refdef.vrect.width, r_refdef.vrect.height);
+	if (scr_stretch43.value)
+	{
+		// stretched 4:3: compute the classic 4:3 view, then let the viewport stretch it to fill the screen
+		r_refdef.fov_x = AdaptFovx (r_refdef.basefov, 4.0f, 3.0f);
+		r_refdef.fov_y = CalcFovy (r_refdef.fov_x, 4.0f, 3.0f);
+	}
+	else
+	{
+		r_refdef.fov_x = AdaptFovx (r_refdef.basefov, vid.width, vid.height);
+		r_refdef.fov_y = CalcFovy (r_refdef.fov_x, r_refdef.vrect.width, r_refdef.vrect.height);
+	}
 
 	scr_vrect = r_refdef.vrect;
 }
@@ -680,6 +690,8 @@ void SCR_Init (void)
 	Cvar_RegisterVariable (&scr_usekfont); // 2021 re-release
 	Cvar_SetCallback (&scr_fov, SCR_Callback_refdef);
 	Cvar_SetCallback (&scr_fov_adapt, SCR_Callback_refdef);
+	Cvar_SetCallback (&scr_stretch43, SCR_Callback_refdef);
+	Cvar_RegisterVariable (&scr_stretch43);
 	Cvar_SetCallback (&scr_zoomfov, SCR_Callback_refdef);
 	Cvar_SetCallback (&scr_viewsize, SCR_Callback_refdef);
 	Cvar_SetCallback (&scr_style, SCR_Callback_refdef);

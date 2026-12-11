@@ -1,3 +1,22 @@
+# 🌋 vkQuake (fork with stretched 4:3 and supersampling)
+
+This is a personal fork of [vkQuake](https://github.com/Novum/vkQuake) by Axel Gneiting and contributors. It is written in **C**, with GLSL shaders, like upstream vkQuake. It adds two display options:
+
+| Console variable | Values | Effect |
+|---|---|---|
+| `r_stretch43` | `0` (default) / `1` | Renders the classic 4:3 view and stretches it horizontally to fill a widescreen display (HUD is unchanged). |
+| `r_supersample` | `1` (default) – `4` | Renders the 3D scene at N× the window resolution and box-filters it down for sharper edges. Limited by the GPU's maximum image size; ignored while `r_width`/`r_height` are set. |
+
+Proper widescreen (Hor+ field of view) is upstream's `fov_adapt 1`, which is on by default.
+
+Changed files: `Quake/renderer/screen.c`, `Quake/renderer/video_sdl.c`, `Shaders/scene_upscale.frag`. Build instructions are unchanged (Windows: `Windows/VisualStudio/vkquake.sln`, Release|x64; needs the Vulkan SDK). Quake game data is not included: put your own `pak0.pak` in an `id1` folder next to the executable.
+
+Licensed under the GNU GPL v2, same as upstream (see `LICENSE.txt`).
+
+---
+
+The upstream vkQuake README follows.
+
 # 🌋 vkQuake
 [![Windows CI](https://github.com/Novum/vkQuake/actions/workflows/build-windows.yml/badge.svg)](https://github.com/Novum/vkQuake/actions/workflows/build-windows.yml) [![Windows CI](https://github.com/Novum/vkQuake/actions/workflows/build-mingw.yml/badge.svg)](https://github.com/Novum/vkQuake/actions/workflows/build-mingw.yml) [![Windows CI](https://github.com/Novum/vkQuake/actions/workflows/build-msys2-clangarm64.yml/badge.svg)](https://github.com/Novum/vkQuake/actions/workflows/build-msys2-clangarm64.yml) [![Linux CI](https://github.com/Novum/vkQuake/actions/workflows/build-linux.yml/badge.svg)](https://github.com/Novum/vkQuake/actions/workflows/build-linux.yml) [![macOS CI](https://github.com/Novum/vkQuake/actions/workflows/build-mac.yml/badge.svg)](https://github.com/Novum/vkQuake/actions/workflows/build-mac.yml) [![Formatting](https://github.com/Novum/vkQuake/actions/workflows/clang-format-check.yml/badge.svg)](https://github.com/Novum/vkQuake/actions/workflows/clang-format-check.yml)
 

@@ -105,6 +105,7 @@ static cvar_t vid_width = {"vid_width", "1280", CVAR_ARCHIVE};		  // QuakeSpasm,
 static cvar_t r_width = {"r_width", "-1", CVAR_ARCHIVE};
 static cvar_t r_height = {"r_height", "-1", CVAR_ARCHIVE};
 static cvar_t r_upscalefilter = {"r_upscalefilter", "0", CVAR_ARCHIVE};
+static cvar_t r_supersample = {"r_supersample", "1", CVAR_ARCHIVE}; // 1-4: render at N x window resolution
 static cvar_t vid_height = {"vid_height", "720", CVAR_ARCHIVE}; // QuakeSpasm, was 480
 static cvar_t vid_refreshrate = {"vid_refreshrate", "60", CVAR_ARCHIVE};
 static cvar_t vid_vsync = {"vid_vsync", "1", CVAR_ARCHIVE};
@@ -1592,6 +1593,16 @@ static void VID_GetRenderSize (int *width, int *height)
 		*width = (int)CLAMP (q_min (320, vid.width), r_width.value, vid.width);
 		*height = (int)CLAMP (q_min (200, vid.height), r_height.value, vid.height);
 	}
+	else if (r_supersample.value > 1)
+	{
+		// supersampling: render the 3D scene at N times the window size, the scene_upscale pass averages it down
+		const int max_dim = (int)vulkan_globals.device_properties.limits.maxImageDimension2D;
+		int		  factor = (int)CLAMP (1, r_supersample.value, 4);
+		while (factor > 1 && (vid.width * factor > max_dim || vid.height * factor > max_dim))
+			--factor;
+		*width = vid.width * factor;
+		*height = vid.height * factor;
+	}
 }
 
 void GL_UpdateDescriptorSets (void)
@@ -2388,6 +2399,7 @@ void VID_Init (void)
 	Cvar_RegisterVariable (&r_width);
 	Cvar_RegisterVariable (&r_height);
 	Cvar_RegisterVariable (&r_upscalefilter);
+	Cvar_RegisterVariable (&r_supersample);
 	Cvar_RegisterVariable (&vid_width);		  // johnfitz
 	Cvar_RegisterVariable (&vid_height);	  // johnfitz
 	Cvar_RegisterVariable (&vid_refreshrate); // johnfitz

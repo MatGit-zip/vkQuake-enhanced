@@ -51,10 +51,27 @@ vec3 SampleBicubic (vec2 uv, vec2 source_size)
 	return color;
 }
 
+// Supersampling: the source is larger than the output, so average every source
+// pixel under this output pixel (box filter). Exact for integer factors (r_supersample).
+vec3 SampleDownscale (vec2 source_size)
+{
+	const vec2	footprint = source_size * output_size_rcp;
+	const vec2	source_min = (gl_FragCoord.xy - 0.5) * footprint;
+	const ivec2 count = ivec2 (clamp (ceil (footprint - 0.001), vec2 (1.0), vec2 (4.0)));
+
+	vec3 color = vec3 (0.0);
+	for (int j = 0; j < count.y; ++j)
+		for (int i = 0; i < count.x; ++i)
+			color += textureLod (scene_color, (floor (source_min) + vec2 (i, j) + 0.5) / source_size, 0.0).rgb;
+	return color / float (count.x * count.y);
+}
+
 void main ()
 {
 	const vec2 source_size = vec2 (textureSize (scene_color, 0));
-	if (upscale_filter == 0)
+	if (source_size.x * output_size_rcp.x > 1.001 || source_size.y * output_size_rcp.y > 1.001)
+		out_color = vec4 (SampleDownscale (source_size), 1.0);
+	else if (upscale_filter == 0)
 		out_color = vec4 (SampleClassic (source_size), 1.0);
 	else
 		out_color = vec4 (SampleBicubic (gl_FragCoord.xy * output_size_rcp, source_size), 1.0);
